@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class NasaPowerService
 {
-    /**
-     * جلب وتحليل البيانات المناخية من NASA POWER API
-     */
+
 public function getClimateReport(float $lat, float $lng): ?array
     {
         $endYear = now()->subYear()->year;
@@ -41,31 +39,23 @@ public function getClimateReport(float $lat, float $lng): ?array
             'precipitation_mm'       => $precipitation,
             'avg_temp_anomaly'       => $tempAnomaly,
             'soil_moisture_index'    => $soilMoisture,
-            // ⚠️ التعديل الجديد: استنتاج الإجهاد النباتي وشهور التربة العارية رياضياً ⚠️
             'ndvi_vegetation_stress' => $this->calculateVegetationStress($tempAnomaly, $precipitation), 
             'bare_soil_months'       => $this->estimateBareSoilMonths($data['PRECTOTCORR'] ?? [], $data['T2M'] ?? []) 
         ];
     }
 
-    /**
-     * حساب متوسط هطول الأمطار السنوي (بالمليمتر)
-     */
+
     private function calculateAnnualPrecipitation(array $precipData): float
     {
         if (empty($precipData)) return 0;
         
-        // البيانات تأتي كمتوسط يومي لكل شهر، نجمعها لنحصل على الإجمالي الشهري ثم السنوي
-        // للتبسيط في الهاكاثون: نأخذ متوسط هطول المطر الشهري في السنة * 12
-        $validMonths = array_filter($precipData, fn($val) => $val !== -999.0); // -999 تعني بيانات مفقودة في ناسا
+        $validMonths = array_filter($precipData, fn($val) => $val !== -999.0); 
         $monthlyAverage = count($validMonths) > 0 ? (array_sum($validMonths) / count($validMonths)) : 0;
         
-        // ناسا تعطي المعدل بـ mm/day، نضربه في 30 يوم * 12 شهر = معدل سنوي تقريبي
         return round($monthlyAverage * 360, 2); 
     }
 
-    /**
-     * حساب الشذوذ الحراري (هل المكان بيسخن بمرور السنين؟)
-     */
+
     private function calculateTemperatureAnomaly(array $tempData): float
     {
         if (empty($tempData)) return 0;
@@ -74,9 +64,8 @@ public function getClimateReport(float $lat, float $lng): ?array
         $tempsOnly = array_values($validTemps);
         $totalRecords = count($tempsOnly);
 
-        if ($totalRecords < 24) return 0; // نحتاج داتا كافية للمقارنة
+        if ($totalRecords < 24) return 0; 
 
-        // نقسم الداتا لنصفين: قديم (أول 5 سنين) وجديد (آخر 5 سنين)
         $half = (int)($totalRecords / 2);
         
         $oldTemps = array_slice($tempsOnly, 0, $half);
@@ -85,13 +74,10 @@ public function getClimateReport(float $lat, float $lng): ?array
         $oldAvg = array_sum($oldTemps) / count($oldTemps);
         $recentAvg = array_sum($recentTemps) / count($recentTemps);
 
-        // الفرق بين متوسط آخر 5 سنين وأول 5 سنين
         return round($recentAvg - $oldAvg, 2); 
     }
 
-    /**
-     * حساب متوسط رطوبة التربة في منطقة الجذور
-     */
+
     private function calculateAvgSoilMoisture(array $moistureData): float
     {
         if (empty($moistureData)) return 0;
@@ -106,8 +92,7 @@ public function getClimateReport(float $lat, float $lng): ?array
     }
     private function calculateVegetationStress(float $tempAnomaly, float $precipitation): float
     {
-        $baseHealth = 0.8; // نفترض أن النبات صحي مبدئياً
-
+        $baseHealth = 0.8;
         // إذا كانت الأمطار نادرة (أقل من 200 مم)، يفقد النبات 30% من صحته بسبب العطش
         if ($precipitation < 200) {
             $baseHealth -= 0.3;
@@ -124,17 +109,13 @@ public function getClimateReport(float $lat, float $lng): ?array
         return max(0.1, min(1.0, round($baseHealth, 2)));
     }
 
-    /**
-     * استنتاج الشهور التي تُترك فيها التربة عارية بناءً على قسوة المناخ
-     * (نبحث عن الأشهر الأكثر حرارة والأقل أمطاراً تاريخياً)
-     */
+
     private function estimateBareSoilMonths(array $precipData, array $tempData): array
     {
         if (empty($precipData) || empty($tempData)) return [];
 
         $monthlyScores = [];
         
-        // تجميع متوسطات الشهور من 1 إلى 12 (يناير إلى ديسمبر) على مدار السنوات
         for ($month = 1; $month <= 12; $month++) {
             $monthStr = str_pad($month, 2, '0', STR_PAD_LEFT);
             $monthPrecip = [];
@@ -150,13 +131,11 @@ public function getClimateReport(float $lat, float $lng): ?array
             $avgP = count($monthPrecip) > 0 ? (array_sum($monthPrecip) / count($monthPrecip)) : 0;
             $avgT = count($monthTemp) > 0 ? (array_sum($monthTemp) / count($monthTemp)) : 0;
 
-            // إذا كان المطر شبه معدوم والحرارة فوق 30 درجة، فهذا شهر قاسي يصعب الزراعة فيه بدون ري مكثف
             if ($avgP < 1 && $avgT > 30) {
-                $monthlyScores[] = $month; // أضف رقم الشهر (مثلاً 7 ليوليو، 8 لأغسطس)
+                $monthlyScores[] = $month; 
             }
         }
 
-        // إرجاع أرقام الشهور القاسية بدون تكرار
         return array_values(array_unique($monthlyScores));
     }
 }
