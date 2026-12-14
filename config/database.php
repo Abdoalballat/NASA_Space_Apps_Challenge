@@ -59,9 +59,11 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+'options' => extension_loaded('pdo_mysql') ? array_filter([
+    PDO::MYSQL_ATTR_SSL_CA => file_exists('/etc/pki/tls/certs/ca-bundle.crt')
+        ? '/etc/pki/tls/certs/ca-bundle.crt'
+        : database_path('cacert.pem'),
+]) : [],
         ],
 
         'mariadb' => [
