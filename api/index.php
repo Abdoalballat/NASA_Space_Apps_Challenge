@@ -1,5 +1,4 @@
 
-Index · PHP
 <?php
 
 $_SERVER['SCRIPT_NAME']     = '/index.php';
