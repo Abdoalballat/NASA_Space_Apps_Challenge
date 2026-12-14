@@ -9,7 +9,8 @@
     }
   },
   "routes": [
-    { "handle": "filesystem" },
+    { "src": "^/(index\\.php)?$", "dest": "/api/index.php" },
+    { "src": "/(.*\\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|webp|json|txt|xml|pdf|map))$", "dest": "/$1" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ],
   "env": {
