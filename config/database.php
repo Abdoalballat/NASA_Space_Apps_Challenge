@@ -82,9 +82,7 @@ return [
 'options' => extension_loaded('pdo_mysql') ? array_filter([
     PDO::MYSQL_ATTR_SSL_CA => file_exists(database_path('cacert.pem'))
         ? database_path('cacert.pem')
-        : (env('MYSQL_ATTR_SSL_CA') && file_exists(env('MYSQL_ATTR_SSL_CA'))
-            ? env('MYSQL_ATTR_SSL_CA')
-            : '/etc/pki/tls/certs/ca-bundle.crt'),
+        : '/etc/pki/tls/certs/ca-bundle.crt',
 ]) : [],
         ],
 
