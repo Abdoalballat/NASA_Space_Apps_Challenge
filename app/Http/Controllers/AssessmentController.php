@@ -20,7 +20,6 @@ class AssessmentController extends Controller
         protected DecisionEngineService $decisionEngine
     ) {}
 
-    // 1. عرض الفورم مع المحاصيل والأولويات
     public function index()
     {
         $crops = Crop::select('id', 'name','name_ar')->get();
@@ -29,7 +28,6 @@ class AssessmentController extends Controller
         return view('assessment', compact('crops', 'priorities'));
     }
 
-    // 2. استلام الفورم ← ناسا ← محرك القرار ← صفحة النتائج
 public function analyze(Request $request)
 {
     $validated = $request->validate([
@@ -43,7 +41,6 @@ public function analyze(Request $request)
         'priorities.*'   => 'exists:priorities,id',
     ]);
 
-    // أ) نجيب بيانات ناسا الأول، قبل ما نسجل أي حاجة في الداتا بيز
     $climateData = $this->nasaService->getClimateReport(
         (float) $validated['lat'],
         (float) $validated['lng']
@@ -54,7 +51,6 @@ public function analyze(Request $request)
             ->withErrors(['nasa' => 'تعذر الاتصال بخوادم NASA POWER حالياً، حاول تاني.']);
     }
 
-    // ب) نسجل المزرعة والتقرير ونولّد الاستراتيجيات
     [$farm, $report] = DB::transaction(function () use ($validated, $climateData) {
         $farm = Farm::create([
             'session_uuid'    => $this->getFarmerUuid(),
@@ -74,7 +70,6 @@ public function analyze(Request $request)
         return [$farm, $report];
     });
 
-    // ج) نجهز الداتا لصفحة النتائج
     $strategies = Strategy::with('crops')->where('report_id', $report->id)->get();
     $alt1 = $strategies->firstWhere('strategy_type', 'alt_1');
     $alt2 = $strategies->firstWhere('strategy_type', 'alt_2');
@@ -89,7 +84,6 @@ public function analyze(Request $request)
         'current_crop_name' => $farm->currentCrop?->display_name ?? 'غير محدد',
     ];
 
-    // د) كل خطة اتبنت على أنهي أولوية (نفس اللي استعمله محرك القرار بالظبط)
     $priorityNames = $farm->priorities->pluck('name')->values();
 
 $targets = $this->decisionEngine->resolvePriorityTargets($farm);
@@ -102,8 +96,6 @@ $strategyPriority = [
 
     return view('results', compact('analysisData', 'strategies', 'strategyPriority'));
 }
-    // عمود session_uuid في جدول farms نوعه uuid، و session()->getId() مش uuid
-    // فبنعمل uuid حقيقي ونحفظه في السيشن عشان يفضل ثابت لنفس الفلاح
     private function getFarmerUuid(): string
     {
         if (!session()->has('farmer_uuid')) {

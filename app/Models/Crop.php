@@ -25,7 +25,6 @@ class Crop extends Model
         'is_cover_crop'     => 'boolean',
     ];
 
-    // ده السطر الناقص: بيخلّي display_name يطلع مع المحصول لما يتحول JSON
     protected $appends = ['display_name'];
 
     public function getDisplayNameAttribute(): string
@@ -33,13 +32,11 @@ class Crop extends Model
         return $this->attributes['name_ar'] ?? $this->attributes['name'] ?? '';
     }
 
-    // المزارع التي تزرع هذا المحصول حالياً
     public function farms(): HasMany
     {
         return $this->hasMany(Farm::class, 'current_crop_id');
     }
 
-    // الاستراتيجيات التي تقترح هذا المحصول
     public function strategies(): BelongsToMany
     {
         return $this->belongsToMany(Strategy::class, 'strategy_crops')

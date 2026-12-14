@@ -20,18 +20,15 @@ class Report extends Model
 
 
 
-    // تحويل حقل الأشهر العارية من JSON في الداتابيز إلى مصفوفة (Array) في الكود تلقائياً
     protected $casts = [
         'bare_soil_months' => 'array',
     ];
 
-    // المزرعة صاحبة التقرير
     public function farm(): BelongsTo
     {
         return $this->belongsTo(Farm::class);
     }
 
-    // الاستراتيجيات الثلاثة المرتبطة بهذا التقرير
     public function strategies(): HasMany
     {
         return $this->hasMany(Strategy::class);

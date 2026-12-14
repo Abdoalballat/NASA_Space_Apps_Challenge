@@ -12,7 +12,6 @@ class Priority extends Model
     'name'
 ];
 
-    // المزارع التي اختارت هذه الأولوية
     public function farms(): BelongsToMany
     {
         return $this->belongsToMany(Farm::class);
