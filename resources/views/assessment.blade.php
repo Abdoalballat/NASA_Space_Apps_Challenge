@@ -76,7 +76,7 @@ main { flex: 1; display: flex; align-items: center; justify-content: center; pad
     <!-- خطوة 1: الموقع -->
     <div class="step-content active" id="step-1">
       <div class="step-header"><h2>أرضك فين ؟</h2><p>نحتاج للموقع الدقيق لربطه ببيانات الأقمار الصناعية (SMAP/MODIS).</p></div>
-      <button class="gps-btn" id="gpsBtn" type="button" onclick="getLocation()"><span id="gps-icon">📍</span><span id="gps-text">تحديد موقعي تلقائياً (عبر GPS)</span></button>
+      <button class="gps-btn" id="gpsBtn" type="button" onclick="getLocation()"><span id="gps-icon"></span><span id="gps-text">تحديد موقعي تلقائياً (عبر GPS)</span></button>
       <div class="or-divider">أو ابحث وحدد موقع أرضك على الخريطة بدقة</div>
       <div id="picker-map"></div>
       <p id="selected-coords" style="font-size: 13px; color: var(--olive); margin-top: 15px; text-align: center; font-weight: 700; height: 18px;"></p>
